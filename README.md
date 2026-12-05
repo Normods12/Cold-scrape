@@ -12,7 +12,7 @@ Niches set up so far:
 | Niche file | What | Mode |
 |---|---|---|
 | `uk-commercial-cleaning-london` | Commercial cleaning companies in London (33 boroughs) | Owner emails |
-| `au-commercial-cleaning` | Commercial cleaning companies across Australia (66 suburbs and cities in every state, plus 24 web-search areas) | Company list |
+| `au-commercial-cleaning` | Commercial cleaning companies across Australia (65 suburbs and cities in every state, plus 24 web-search areas) | Company list |
 
 - **Language:** Python 3.10+, standard library only. Nothing to `pip install`.
 - **Google Maps engine:** [gosom/google-maps-scraper](https://github.com/gosom/google-maps-scraper) v1.18.1 (MIT). On Windows it runs in Docker. On Linux and macOS it downloads its own binary on first use.
@@ -79,7 +79,7 @@ python run.py uk-commercial-cleaning-london status      # row counts so far
 
 Australia (company list, no emails):
 ```
-python run.py au-commercial-cleaning maps        # Google Maps: 7 keywords x 66 areas = 462 searches (slowest)
+python run.py au-commercial-cleaning maps        # Google Maps: 7 keywords x 65 areas = 455 searches (slowest)
 python run.py au-commercial-cleaning websearch   # web search: 3 keywords x 24 areas = 72 searches
 python run.py au-commercial-cleaning clean       # merges Maps + web search, one row per website
 python run.py au-commercial-cleaning sites       # website check: type, ABN, socials, site name
@@ -104,7 +104,7 @@ python run.py au-commercial-cleaning status
 
 **Resuming:** every step can be stopped (Ctrl+C) and run again. Finished work is cached in `runs/<niche>/cache/` and skipped. `maps` only repeats searches that returned nothing.
 
-**Expected time:** London cleaning has 264 Maps searches (8 keywords × 33 boroughs), about 3–6 hours. Australia cleaning has 462 Maps searches, about 7–12 hours, so run it overnight. The website check takes minutes. Companies House takes about 1.5 s per firm. Emails take seconds to minutes.
+**Expected time:** London cleaning has 264 Maps searches (8 keywords × 33 boroughs), about 3–6 hours. Australia cleaning has 455 Maps searches, about 7–12 hours, so run it overnight. The website check takes minutes. Companies House takes about 1.5 s per firm. Emails take seconds to minutes.
 
 ---
 
