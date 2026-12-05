@@ -1,23 +1,26 @@
 """Lead engine: Google Maps -> website check -> Companies House directors -> owner emails -> send-ready CSV.
 
   python run.py <niche> maps [--depth quick|standard|deep] [--concurrency 4]
+  python run.py <niche> websearch     (second source: web search results -> firm websites)
   python run.py <niche> clean
   python run.py <niche> sites
   python run.py <niche> companies
   python run.py <niche> emails [--import verifier-results.csv]
   python run.py <niche> export [--guesses] [--no-micro] [--suppress file.csv]
-  python run.py <niche> all          (every step in order; each one resumes where it stopped)
+  python run.py <niche> firms [--website-only]   (company list, no personal emails)
+  python run.py <niche> all          (the niche file's "steps" in order; each resumes where it stopped)
   python run.py <niche> status
 
-<niche> is a file name in niches/ without .json, e.g. uk-commercial-cleaning-london.
+<niche> is a file name in niches/ without .json, e.g. uk-commercial-cleaning-london or au-commercial-cleaning.
 """
 import argparse
 
 from le import common
 from le.common import load_env, load_niche, log, read_csv, run_dir
-from le import maps, sites, companies, emails, export
+from le import maps, sites, companies, emails, export, websearch
 
-STEPS = ["maps", "clean", "sites", "companies", "emails", "export"]
+STEPS = ["maps", "websearch", "clean", "sites", "companies", "emails", "export", "firms"]
+DEFAULT_ALL = ["maps", "clean", "sites", "companies", "emails", "export"]
 
 
 def status(rdir):
@@ -40,12 +43,13 @@ def main():
     ap.add_argument("--guesses", action="store_true", help="export unverified guesses too")
     ap.add_argument("--no-micro", action="store_true", help="leave out micro-entity companies")
     ap.add_argument("--suppress", action="append", default=[], help="extra suppression file (emails/domains)")
+    ap.add_argument("--website-only", action="store_true", help="firms step: leave out firms with no website")
     a = ap.parse_args()
 
     load_env()
     cfg = load_niche(a.niche)
     rdir = run_dir(a.niche)
-    steps = STEPS if a.step == "all" else [a.step]
+    steps = cfg.get("steps", DEFAULT_ALL) if a.step == "all" else [a.step]
     if a.step == "status":
         return status(rdir)
     common.LOG_FILE = rdir / "run.log"
@@ -67,6 +71,8 @@ def main():
 def run_step(step, a, cfg, rdir):
     if step == "maps":
         maps.run_maps(cfg, rdir, a.depth, a.concurrency)
+    elif step == "websearch":
+        websearch.run_websearch(cfg, rdir)
     elif step == "clean":
         maps.clean(cfg, rdir)
     elif step == "sites":
@@ -80,6 +86,8 @@ def run_step(step, a, cfg, rdir):
     elif step == "export":
         st = ("ok", "catch_all", "guess") if a.guesses else ("ok", "catch_all")
         export.run_export(cfg, rdir, st, not a.no_micro, a.suppress)
+    elif step == "firms":
+        export.run_firms(cfg, rdir, a.website_only)
 
 
 if __name__ == "__main__":

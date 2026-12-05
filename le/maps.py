@@ -24,8 +24,12 @@ DEPTHS = {"quick": 4, "standard": 10, "deep": 20}  # scroll steps; about 5-6 pla
 DOCKER_DESKTOP = [Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Docker/Docker/Docker Desktop.exe",
                   Path(os.environ.get("LOCALAPPDATA", "")) / "Programs/Docker/Docker/Docker Desktop.exe"]
 
-FIRM_COLUMNS = ["name", "website", "domain", "phone", "address", "postcode", "area", "category",
-                "rating", "reviews", "maps_link", "place_id", "search"]
+FIRM_COLUMNS = ["name", "website", "domain", "phone", "address", "suburb", "state", "postcode", "area", "category",
+                "rating", "reviews", "maps_link", "place_id", "search", "source"]
+AU_STATES = {"new south wales": "NSW", "victoria": "VIC", "queensland": "QLD", "western australia": "WA",
+             "south australia": "SA", "tasmania": "TAS", "australian capital territory": "ACT",
+             "northern territory": "NT"}
+STATE_CODES = set(AU_STATES.values())
 
 
 def queries(cfg):
@@ -121,13 +125,21 @@ def _rx(words):
     return re.compile("|".join(words), re.I) if words else None
 
 
+def _state_from(text):
+    """'Parramatta NSW' -> 'NSW' (Australian areas only)."""
+    last = (text or "").replace(",", " ").split()
+    return last[-1].upper() if last and last[-1].upper() in STATE_CODES else ""
+
+
 def clean(cfg, rdir):
+    from .websearch import web_rows
     keep, drop, chains = _rx(cfg.get("keep_categories")), _rx(cfg.get("drop_categories")), _rx(cfg.get("chains"))
-    rows, seen = [], set()
+    rows, by_domain, seen = [], {}, set()
     skipped = {"closed": 0, "category": 0, "chain": 0, "duplicate": 0}
     raw_files = sorted((rdir / "raw").glob("maps-*.csv"))
-    if not raw_files:
-        raise SystemExit("No Google Maps results yet. Run the `maps` step first.")
+    web_files = sorted((rdir / "raw").glob("websearch-*.csv"))
+    if not raw_files and not web_files:
+        raise SystemExit("No results yet. Run the `maps` step (and/or `websearch`) first.")
     for raw in raw_files:
         for r in read_csv(raw):
             name, cat = (r.get("title") or "").strip(), (r.get("category") or "").strip()
@@ -150,17 +162,37 @@ def clean(cfg, rdir):
                 continue
             seen.add(key)
             try:
-                postcode = (json.loads(r.get("complete_address") or "{}") or {}).get("postal_code", "")
+                addr = json.loads(r.get("complete_address") or "{}") or {}
             except ValueError:
-                postcode = ""
+                addr = {}
             search = r.get("input_id", "")
-            rows.append({
+            area = search.split("|", 1)[1].strip() if "|" in search else ""
+            state = AU_STATES.get((addr.get("state") or "").lower(), addr.get("state", "")) or _state_from(area)
+            row = {
                 "name": name, "website": website, "domain": domain, "phone": r.get("phone", ""),
-                "address": r.get("address", ""), "postcode": postcode,
-                "area": search.split("|", 1)[1].strip() if "|" in search else "", "category": cat,
+                "address": r.get("address", ""), "suburb": addr.get("city", ""), "state": state,
+                "postcode": addr.get("postal_code", ""), "area": area, "category": cat,
                 "rating": r.get("review_rating", ""), "reviews": r.get("review_count", ""),
                 "maps_link": r.get("link", ""), "place_id": r.get("place_id", ""), "search": search,
-            })
+                "source": "maps",
+            }
+            rows.append(row)
+            if domain:
+                by_domain[domain] = row
+    web_new = web_dupe = 0
+    for w in web_rows(cfg, rdir, keep):
+        if chains and chains.search(w["name"]):
+            skipped["chain"] += 1
+            continue
+        if w["domain"] in by_domain:
+            by_domain[w["domain"]]["source"] = "maps+web"
+            web_dupe += 1
+            continue
+        w["state"] = _state_from(w["area"])
+        rows.append(w)
+        by_domain[w["domain"]] = w
+        web_new += 1
     write_csv(rdir / "1-firms.csv", rows, FIRM_COLUMNS)
     with_site = sum(1 for r in rows if r["domain"])
-    log(f"{len(rows)} firms kept ({with_site} with their own website). Skipped: {skipped}")
+    log(f"{len(rows)} firms kept ({with_site} with their own website). "
+        f"From web search: {web_new} new, {web_dupe} already found on Maps. Skipped: {skipped}")

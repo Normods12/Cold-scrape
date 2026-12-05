@@ -1,0 +1,70 @@
+{
+  "city": "Australia",
+  "country_code": "au",
+  "steps": ["maps", "websearch", "clean", "sites", "firms"],
+  "keywords": [
+    "commercial cleaning",
+    "office cleaning",
+    "commercial cleaners",
+    "contract cleaning company",
+    "cleaning company",
+    "janitorial services",
+    "industrial cleaning"
+  ],
+  "areas": [
+    "Sydney CBD NSW", "North Sydney NSW", "Chatswood NSW", "Macquarie Park NSW", "Parramatta NSW",
+    "Blacktown NSW", "Penrith NSW", "Castle Hill NSW", "Liverpool NSW", "Campbelltown NSW", "Bankstown NSW",
+    "Hurstville NSW", "Sutherland NSW", "Mascot NSW", "Bondi Junction NSW", "Brookvale NSW", "Newcastle NSW",
+    "Wollongong NSW", "Gosford NSW",
+    "Melbourne CBD VIC", "Richmond VIC", "South Melbourne VIC", "Box Hill VIC", "Glen Waverley VIC",
+    "Ringwood VIC", "Dandenong VIC", "Moorabbin VIC", "Frankston VIC", "Sunshine VIC", "Werribee VIC",
+    "Broadmeadows VIC", "Epping VIC", "Geelong VIC", "Ballarat VIC", "Bendigo VIC",
+    "Brisbane CBD QLD", "Fortitude Valley QLD", "Chermside QLD", "Springwood QLD", "Logan QLD", "Ipswich QLD",
+    "North Lakes QLD", "Southport QLD", "Robina QLD", "Maroochydore QLD", "Toowoomba QLD", "Townsville QLD",
+    "Cairns QLD",
+    "Perth CBD WA", "Osborne Park WA", "Joondalup WA", "Malaga WA", "Welshpool WA", "Fremantle WA",
+    "Rockingham WA", "Midland WA",
+    "Adelaide CBD SA", "Norwood SA", "Salisbury SA", "Marion SA", "Mawson Lakes SA",
+    "Canberra ACT", "Hobart TAS", "Launceston TAS", "Darwin NT"
+  ],
+  "web_keywords": [
+    "commercial cleaning company",
+    "office cleaning services",
+    "contract cleaners"
+  ],
+  "web_areas": [
+    "Sydney NSW", "Western Sydney NSW", "North Shore Sydney NSW", "Newcastle NSW", "Wollongong NSW",
+    "Central Coast NSW", "Melbourne VIC", "South East Melbourne VIC", "Western Melbourne VIC",
+    "Geelong VIC", "Ballarat VIC", "Bendigo VIC", "Brisbane QLD", "Gold Coast QLD",
+    "Sunshine Coast QLD", "Toowoomba QLD", "Townsville QLD", "Cairns QLD", "Perth WA", "Adelaide SA",
+    "Canberra ACT", "Hobart TAS", "Launceston TAS", "Darwin NT"
+  ],
+  "web_pages": 2,
+  "web_blocklist": [],
+  "keep_categories": ["clean", "janitor", "facilit", "hygiene", "washroom"],
+  "drop_categories": [
+    "house cleaning", "carpet", "window", "car wash", "car detail", "dry clean", "laundr", "oven", "gutter",
+    "pressure wash", "upholster", "drain", "pest", "chimney", "pool", "store", "shop", "supplier",
+    "wholesaler", "rubbish", "waste", "skip", "removal", "real estate", "recruit", "pressure clean",
+    "solar panel", "tile", "mould"
+  ],
+  "chains": [
+    "spotless", "\\bISS\\b", "broadspectrum", "ventia", "programmed", "quad services", "menzies", "glad group",
+    "jim'?s", "sodexo", "compass group", "\\bCBRE\\b", "\\bJLL\\b", "cushman", "airtasker", "hipages",
+    "fantastic services", "absolute domestics", "maid2match", "electrodry", "dussmann", "crest commercial",
+    "\\bOCS\\b", "rentokil", "initial hygiene", "spotless", "bidvest", "serco", "downer"
+  ],
+  "site_good_words": [
+    "commercial cleaning", "office cleaning", "contract cleaning", "commercial clients", "workplace",
+    "facilities", "janitorial", "industrial cleaning", "washroom", "school cleaning", "childcare cleaning",
+    "medical centre", "strata cleaning", "gym cleaning", "warehouse cleaning", "commercial premises",
+    "contract cleaners", "cleaning contracts", "office", "builders clean", "post construction"
+  ],
+  "site_bad_words": [
+    "domestic cleaning", "house cleaning", "home cleaning", "end of lease", "bond cleaning", "bond back",
+    "vacate clean", "oven cleaning", "carpet cleaning", "your home", "regular cleaner", "airbnb",
+    "spring clean", "move out", "ndis cleaning"
+  ],
+  "skip_site_types": ["wrong-type"],
+  "suppression_files": []
+}

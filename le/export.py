@@ -51,3 +51,36 @@ def run_export(cfg, rdir, statuses=("ok", "catch_all"), include_micro=True, supp
     write_csv(path, out, COLUMNS)
     log(f"{len(out)} leads written to {path}")
     log(f"Not exported: {dropped}")
+
+
+FIRM_COLUMNS = ["name", "site_name", "website", "domain", "phone", "address", "suburb", "state", "postcode",
+                "category", "rating", "reviews", "site_type", "abn", "linkedin", "facebook", "instagram",
+                "source", "maps_link", "search"]
+
+
+def run_firms(cfg, rdir, website_only=False):
+    """Company-level list with no personal emails: for niches where owner emails are found later."""
+    rows = read_csv(rdir / "2-sites.csv")
+    skip = set(cfg.get("skip_site_types", []))
+    out, dropped = [], {}
+    for r in rows:
+        reason = ("type " + r["site_type"]) if r["site_type"] in skip else \
+            "no website" if website_only and not r.get("domain") else ""
+        if reason:
+            dropped[reason] = dropped.get(reason, 0) + 1
+            continue
+        if r.get("source") == "web" and r.get("site_name"):
+            r = {**r, "name": r["site_name"].split("|")[0].split(" - ")[0].strip() or r["name"]}
+        out.append(r)
+    order = {"match": 0, "mixed": 1, "unclear": 2, "no-site": 3}
+    out.sort(key=lambda r: (order.get(r["site_type"], 4), not r.get("domain"), r.get("state", ""), r["name"].lower()))
+    path = rdir / f"firms-{cfg['name']}.csv"
+    write_csv(path, out, FIRM_COLUMNS)
+    by_state, by_type, by_src = {}, {}, {}
+    for r in out:
+        by_state[r.get("state") or "?"] = by_state.get(r.get("state") or "?", 0) + 1
+        by_type[r["site_type"]] = by_type.get(r["site_type"], 0) + 1
+        by_src[r.get("source") or "maps"] = by_src.get(r.get("source") or "maps", 0) + 1
+    log(f"{len(out)} firms written to {path} ({sum(1 for r in out if r.get('domain'))} with a website)")
+    log(f"By type: {by_type}  By source: {by_src}  By state: {by_state}")
+    log(f"Not exported: {dropped}")
