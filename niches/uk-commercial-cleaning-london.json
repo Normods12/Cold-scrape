@@ -1,0 +1,43 @@
+{
+  "city": "London",
+  "keywords": [
+    "commercial cleaning",
+    "office cleaning",
+    "contract cleaning company",
+    "commercial cleaners",
+    "cleaning company",
+    "janitorial services",
+    "industrial cleaning",
+    "facilities management company"
+  ],
+  "areas": [
+    "City of London", "Westminster", "Camden", "Islington", "Hackney", "Tower Hamlets", "Southwark",
+    "Lambeth", "Wandsworth", "Hammersmith and Fulham", "Kensington and Chelsea", "Brent", "Ealing",
+    "Hounslow", "Richmond upon Thames", "Kingston upon Thames", "Merton", "Sutton", "Croydon", "Bromley",
+    "Lewisham", "Greenwich", "Bexley", "Havering", "Barking and Dagenham", "Redbridge", "Newham",
+    "Waltham Forest", "Haringey", "Enfield", "Barnet", "Harrow", "Hillingdon"
+  ],
+  "keep_categories": ["clean", "janitor", "facilit", "hygiene", "washroom", "maintenance"],
+  "drop_categories": [
+    "house cleaning", "carpet", "window", "car wash", "dry clean", "laundr", "oven", "gutter",
+    "pressure wash", "upholster", "drain", "pest", "chimney", "pool", "store", "shop", "supplier",
+    "wholesaler", "rubbish", "waste", "skip hire", "removal", "estate agent", "recruit"
+  ],
+  "chains": [
+    "\\bISS\\b", "mitie", "\\bOCS\\b", "sodexo", "\\bCBRE\\b", "bidvest", "noonan", "atalian", "servest",
+    "churchill", "compass group", "aramark", "\\bkier\\b", "engie", "cushman", "\\bJLL\\b",
+    "fantastic services", "molly maid", "merry maids", "housekeep", "helpling", "hassle",
+    "rentokil", "initial washroom", "phs\\b", "cleanology", "bellrock"
+  ],
+  "site_good_words": [
+    "commercial cleaning", "office cleaning", "contract cleaning", "commercial clients", "workplace",
+    "facilities", "janitorial", "industrial cleaning", "washroom", "school cleaning", "office",
+    "commercial premises", "contract cleaners", "cleaning contracts", "bics"
+  ],
+  "site_bad_words": [
+    "domestic cleaning", "house cleaning", "home cleaning", "end of tenancy", "oven cleaning",
+    "carpet cleaning", "your home", "regular cleaner", "airbnb", "spring clean", "move out", "move-out"
+  ],
+  "skip_site_types": ["wrong-type"],
+  "suppression_files": []
+}
